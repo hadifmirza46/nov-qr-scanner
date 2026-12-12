@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>NOV DIGITAL TICKETING | QR Scanner</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px 16px;display:grid;place-items:center;background:radial-gradient(ellipse at top,#1c3150,#0b1220 65%);color:#f4f7fb;font-family:Arial,sans-serif}
+main{width:min(100%,480px)}header{text-align:center;margin-bottom:20px}.mark{margin:auto auto 12px;width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:#45d6a322;border:1px solid #45d6a366;color:#45d6a3;font-size:28px}
+h1{font-size:22px;letter-spacing:1px;margin:0}.sub{color:#9aabc0;font-size:13px;margin:7px 0}
+.panel{background:#131e30;border:1px solid #26364d;border-radius:20px;padding:18px;box-shadow:0 20px 60px #0006}
+#reader{overflow:hidden;border-radius:13px;background:#080d16}#reader video{border-radius:12px}
+#reader button{border:0!important;border-radius:9px!important;padding:10px 13px!important;background:#45d6a3!important;color:#082018!important;font-weight:bold!important}
+#reader select{max-width:100%;padding:9px;border-radius:8px;background:#202d40;color:white;border:1px solid #26364d}
+.status{margin:14px 0 0;padding:12px;border-radius:10px;background:#0b1422;color:#b3c1d2;font-size:13px;line-height:1.5}.good{background:#103126;color:#9df4d1}.bad{background:#351b23;color:#ffb4b4}
+.manual{margin-top:17px;padding-top:16px;border-top:1px solid #26364d}label{display:block;font-size:12px;color:#9aabc0;margin-bottom:8px}.entry{display:flex;gap:8px}
+input{min-width:0;flex:1;padding:12px;border-radius:9px;border:1px solid #26364d;background:#0b1422;color:white}
+button{cursor:pointer}.send{border:0;border-radius:9px;padding:0 15px;background:#45d6a3;color:#082018;font-weight:bold}
+.close{width:100%;margin-top:13px;padding:11px;border-radius:9px;border:1px solid #26364d;background:transparent;color:#9aabc0}
+.hint{text-align:center;color:#9aabc0;font-size:11px;line-height:1.5;margin:14px 5px}
+</style></head>
+<body><main>
+<header><div class="mark">⌗</div><h1>NOV DIGITAL TICKETING</h1><p class="sub">NIGHT OF VYBE – GOT TALENT</p></header>
+<section class="panel">
+<div id="reader"></div><div id="status" class="status">Tekan <b>Start Scanning</b> dan benarkan akses kamera apabila diminta.</div>
+<div class="manual"><label for="manualCode">ATAU MASUKKAN KOD QR SECARA MANUAL</label><div class="entry"><input id="manualCode" placeholder="Masukkan token QR"><button class="send" id="sendManual">Hantar</button></div></div>
+<button class="close" id="closeBtn">Tutup scanner</button>
+</section><p class="hint">Scanner hanya membaca kod QR. Semakan tiket dan rekod kehadiran dibuat dalam sistem NOV.</p>
+</main>
+<script>
+const statusBox=document.getElementById('status');let sent=false;
+function status(message,kind){statusBox.className='status'+(kind?' '+kind:'');statusBox.textContent=message}
+function deliverCode(raw){if(sent)return;const value=String(raw||'').trim();if(!value){status('Kod QR kosong atau tidak sah.','bad');return}
+if(!window.opener||window.opener.closed){status('Sistem NOV asal tidak dijumpai. Buka scanner melalui butang Imbas QR dalam sistem NOV.','bad');return}
+sent=true;try{window.opener.postMessage({type:'NOV_QR_SCANNED',qrToken:value},'*');status('QR berjaya dihantar. Kembali ke tab sistem NOV untuk semakan tiket.','good');setTimeout(()=>window.close(),1200)}
+catch(e){sent=false;status('Tidak berjaya menghantar kod. Sila cuba semula.','bad')}}
+if(typeof Html5QrcodeScanner!=='undefined'){
+const scanner=new Html5QrcodeScanner('reader',{fps:10,qrbox:(w,h)=>{const s=Math.floor(Math.min(w,h)*.72);return{width:s,height:s}},rememberLastUsedCamera:true,showTorchButtonIfSupported:true},false);
+scanner.render(text=>{try{scanner.clear()}catch(e){}deliverCode(text)},()=>{});
+}else{status('Komponen kamera gagal dimuatkan. Semak sambungan internet dan muat semula halaman.','bad')}
+document.getElementById('sendManual').addEventListener('click',()=>deliverCode(document.getElementById('manualCode').value));
+document.getElementById('manualCode').addEventListener('keydown',e=>{if(e.key==='Enter')deliverCode(e.target.value)});
+document.getElementById('closeBtn').addEventListener('click',()=>window.close());
+</script></body></html>
